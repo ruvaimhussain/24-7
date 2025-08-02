@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hacking Platform</title>
+    <style>
+        body {
+            background-color: #0a3d0a;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .container {
+            text-align: center;
+            padding: 15px;
+            border: 1px solid #00ff00;
+            border-radius: 8px;
+            background-color: #1a1a1a;
+            box-shadow: 0 0 15px #00ff00;
+            max-width: 90%;
+            width: 400px;
+        }
+        h1 {
+            font-size: 1.8em;
+            text-shadow: 0 0 8px #00ff00;
+            margin: 10px 0;
+        }
+        input[type="text"] {
+            padding: 8px;
+            font-size: 1em;
+            background-color: #000;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            border-radius: 4px;
+            margin: 8px 0;
+            width: 80%;
+            max-width: 300px;
+        }
+        button {
+            padding: 8px 15px;
+            font-size: 1em;
+            background-color: #00ff00;
+            color: #000;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #00cc00;
+        }
+        #output {
+            margin-top: 15px;
+            font-size: 1em;
+            word-wrap: break-word;
+        }
+        .permission-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #1a1a1a;
+            padding: 15px;
+            border: 1px solid #00ff00;
+            border-radius: 8px;
+            text-align: center;
+            max-width: 90%;
+            width: 300px;
+        }
+        .permission-box h2 {
+            font-size: 1.5em;
+            margin: 10px 0;
+        }
+        .permission-box p {
+            font-size: 0.9em;
+            margin: 10px 0;
+        }
+        @media (max-width: 600px) {
+            .container, .permission-box {
+                width: 90%;
+            }
+            h1 {
+                font-size: 1.5em;
+            }
+            input[type="text"], button {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="permissionBox" class="permission-box">
+        <h2>Permission Required</h2>
+        <p>This site needs access to your location to proceed. Do you allow?</p>
+        <button onclick="grantPermission()">Allow</button>
+        <button onclick="denyPermission()">Deny</button>
+    </div>
+    <div id="mainContent" class="container" style="display: none;">
+        <h1>Hacking Platform</h1>
+        <input type="text" id="nameInput" placeholder="Enter Your Name">
+        <br>
+        <button onclick="generateCode()">Button</button>
+        <div id="output"></div>
+    </div>
+
+    <script>
+        function grantPermission() {
+            navigator.geolocation.getCurrentPosition(
+                () => {
+                    document.getElementById('permissionBox').style.display = 'none';
+                    document.getElementById('mainContent').style.display = 'block';
+                },
+                () => {
+                    alert('Location access denied. Some features may not work.');
+                    document.getElementById('permissionBox').style.display = 'none';
+                    document.getElementById('mainContent').style.display = 'block';
+                }
+            );
+        }
+
+        function denyPermission() {
+            alert('Location access denied. You can still use the platform.');
+            document.getElementById('permissionBox').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+        }
+
+        function generateCode() {
+            const name = document.getElementById('nameInput').value.trim();
+            if (!name) {
+                document.getElementById('output').innerHTML = 'Please enter your name.';
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude.toFixed(6);
+                    const lon = position.coords.longitude.toFixed(6);
+                    document.getElementById('output').innerHTML = 
+                        `User: ${name}<br>Your Code: Latitude ${lat}, Longitude ${lon}`;
+                },
+                () => {
+                    document.getElementById('output').innerHTML = 
+                        `User: ${name}<br>Location access denied. Code unavailable.`;
+                }
+            );
+        }
+    </script>
+</body>
+</html>
